@@ -1,5 +1,13 @@
 # <img src="assets/logo.svg" alt="cn-thesis-docx" width="32" /> cn-thesis-docx 国内本科毕业论文 Word 处理技能
 
+<p align="left">
+  <img src="https://img.shields.io/badge/Agent_Skill-Claude_Code_%7C_Antigravity_%7C_Codex-2563EB?style=flat-square" alt="Agent Skill" />
+  <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square" alt="Python 3.9+" />
+  <img src="https://img.shields.io/badge/Platform-macOS_%7C_Windows-475569?style=flat-square" alt="Platform" />
+  <img src="https://img.shields.io/badge/Office-Microsoft_Word_%7C_WPS-1E40AF?style=flat-square" alt="Office" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-16A34A?style=flat-square" alt="MIT License" /></a>
+</p>
+
 cn-thesis-docx 技能面向国内高校本科毕业论文和开题报告的排版任务，适用于 Claude Code、Antigravity、Codex 等支持技能加载的 Agent。
 
 ## 解决的问题
@@ -33,7 +41,9 @@ cn-thesis-docx 技能让 Agent 直接调用内置脚本处理上述排版步骤�
 - **执行步骤更少，耗时更低。** 未加载 cn-thesis-docx 技能的 Agent 往往需要现场编写一次性脚本并反复调试，还会把整篇文档 XML 输出到终端，拖慢处理速度。加载 cn-thesis-docx 技能后，Agent 按需分页读取文档片段并一次性批量提交修改，减少了试错轮次、运行耗时和上下文占用。
 - **排版结果更稳定，返工更少。** 未加载 cn-thesis-docx 技能的 Agent 容易遗漏主题字体清理，用图片代替公式，用纯文本写死编号，或用 LibreOffice 估算分页导致续表拆分位置错误。加载 cn-thesis-docx 技能后，Agent 全部写入 Microsoft Word 原生结构，并调用本机 Microsoft Word 完成分页探测、域刷新和 PDF 导出。
 
-![评测流程](assets/eval-workflow.svg)
+<p align="center">
+  <img src="assets/eval-workflow.svg" alt="评测流程" width="520" />
+</p>
 
 如需查看具体评测步骤或在自己的 Agent 中复测，请参阅 [eval/README.md](eval/README.md)。
 
