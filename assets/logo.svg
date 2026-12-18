@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="page" x1="20" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EFF6FF"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="42" y1="36" x2="56" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded tile background -->
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#bg)"/>
+
+  <!-- Document sheet with folded corner -->
+  <path d="M18 15.5C18 14.1193 19.1193 13 20.5 13H35.5L46 23.5V48.5C46 49.8807 44.8807 51 43.5 51H20.5C19.1193 51 18 49.8807 18 48.5V15.5Z" fill="url(#page)"/>
+  <path d="M35.5 13V21C35.5 22.3807 36.6193 23.5 38 23.5H46L35.5 13Z" fill="#BFDBFE"/>
+
+  <!-- Clean thesis layout lines (title + three-line rule + body) -->
+  <rect x="23" y="21" width="10" height="2.8" rx="1.4" fill="#1D4ED8"/>
+  <rect x="23" y="27.5" width="18" height="2" rx="1" fill="#93C5FD"/>
+  <rect x="23" y="32.5" width="18" height="2" rx="1" fill="#93C5FD"/>
+  <rect x="23" y="37.5" width="13" height="2" rx="1" fill="#93C5FD"/>
+  <rect x="23" y="43" width="11" height="2" rx="1" fill="#CBD5E1"/>
+
+  <!-- Subtle AI sparkle badge -->
+  <circle cx="48" cy="46" r="9.5" fill="#1E3A8A"/>
+  <path d="M48 39.5L49.7 44.3L54.5 46L49.7 47.7L48 52.5L46.3 47.7L41.5 46L46.3 44.3L48 39.5Z" fill="url(#spark)"/>
+</svg>

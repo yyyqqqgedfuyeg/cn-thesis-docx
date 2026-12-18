@@ -1,0 +1,9 @@
+# Core OOXML & document processing dependencies
+python-docx>=1.1.0
+lxml>=4.9.0
+Pillow>=10.0.0
+defusedxml>=0.7.1
+pypdf>=4.0.0
+
+# Optional: required only on Windows for local Microsoft Word COM automation
+# pywin32>=306; sys_platform == "win32"

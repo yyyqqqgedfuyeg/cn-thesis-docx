@@ -1,0 +1,22 @@
+[
+  {"query": "导师刚发来学校的毕业设计开题报告格式.doc，帮我洗出一份干净模板，保留封面页边距并把小四宋体和 Times New Roman 样式固化好，防止在 WPS 打开跑版。", "should_trigger": true},
+  {"query": "把这份 thesis_draft.docx 里 1 到 3 级标题绑上 1、1.1、1.1.1 的自动多级编号，并且让每个一级标题自动段前分页，别用空回车凑页。", "should_trigger": true},
+  {"query": "帮我往毕业论文 Word 的第三章插一张 2400px 宽的架构图，按当前页面版心宽度等比缩放别超出页边距，再加个居中图注。", "should_trigger": true},
+  {"query": "论文里表 2-1 太长跨页了，帮我从第 4 行拆成两张表，新表前面加上“续表 2-1”并且重复表头，顺便改成学术三线表。", "should_trigger": true},
+  {"query": "给开题报告正文里的“图 2-1”做成 Word 原生动态交叉引用（书签加 REF 域），不要写死纯文本编号，后面我还要往前插图。", "should_trigger": true},
+  {"query": "在实验方法这一节帮我插入两个可编辑的 Word 原生公式（OMML），分别是均方误差损失函数和开方正则项，不要贴截图。", "should_trigger": true},
+  {"query": "帮我读取导师在 revised.docx 里留的所有批注和对应段落，按意见改完正文后在原批注下回复一条说明。", "should_trigger": true},
+  {"query": "在论文封面后面插一个自动目录，涵盖 1-3 级标题，并调用本机 Word 刷新目录页码后导出成 PDF 交稿。", "should_trigger": true},
+  {"query": "我有一份旧版 .doc 硕士论文范本，需要批量往封面表格里填学号、姓名和题目，并在第二章一次性写入四段文献综述，保持原字体行距不变。", "should_trigger": true},
+  {"query": "请先帮我看看这份 80 页的 paper.docx 的大纲结构和样式定义，不要把全文都打印出来。", "should_trigger": true},
+  {"query": "帮我把这段中文文献综述翻译成地道流畅的学术英文，直接回复文本就行。", "should_trigger": false},
+  {"query": "请润色下面这段论文摘要的语法和逻辑，让它更符合 IEEE 期刊风格。", "should_trigger": false},
+  {"query": "把这份论文提纲整理成一份 12 页的答辩 PPT 演讲稿和大纲结构。", "should_trigger": false},
+  {"query": "帮我把这篇 PDF 论文里的核心创新点和实验结论总结成 5 条 Markdown 笔记。", "should_trigger": false},
+  {"query": "用 LaTeX 帮我写一个三线表和双栏排版模板（.tex 文件），准备投 CVPR。", "should_trigger": false},
+  {"query": "帮我分析一下这个 CSV 实验结果表格的均值和方差，画一张 Python matplotlib 折线图。", "should_trigger": false},
+  {"query": "写一段 Python 正则表达式，从纯文本参考文献列表中提取作者和年份。", "should_trigger": false},
+  {"query": "请帮我构思三个关于大语言模型在教育领域应用的毕业设计选题和研究思路。", "should_trigger": false},
+  {"query": "把这个 Markdown 文档里的错别字校对一下，输出修改后的纯文本。", "should_trigger": false},
+  {"query": "帮我写一封发给导师的礼貌邮件，请教开题报告答辩时间安排。", "should_trigger": false}
+]

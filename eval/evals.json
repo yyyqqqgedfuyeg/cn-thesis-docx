@@ -1,0 +1,172 @@
+{
+  "skill_name": "cn-thesis-docx",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "请把学校发来的 eval/files/毕业设计开题报告格式.doc 整理成一份可直接开写的干净空白模板 clean_template.docx：先用本机 Word 转为 .docx，保留封面、页边距、页眉页脚与开题报告正文表单结构，清理掉“开题报告填写要求”说明页、末尾“附件：参考文献注释格式”示例以及表格里的“××××”占位提示文本，并显式固化中英文字体（正文小四宋体 + Times New Roman，1.5 倍行距，首行缩进 2 字符；标题黑体 + Times New Roman）与快速样式库，确保在 MS Office 和 WPS 间打开不发生样式漂移。",
+      "expected_output": "生成可正常打开的 clean_template.docx，保留封面与表单结构及页边距，彻底移除填写要求与参考文献格式范例及 ×××× 占位符，styles.xml 显式固化中英文字体/字号/行距/缩进并清除所有主题字体漂移属性，且锁定快速样式库。",
+      "files": [
+        "eval/files/毕业设计开题报告格式.doc"
+      ],
+      "expectations": [
+        "输出目录中存在合法可解析的 clean_template.docx 文件",
+        "保留了学校封面标题（含中北大学与毕业设计开题报告）、4 个原始表格结构及页边距（左约 2.5cm、右约 2.0cm）",
+        "彻底清理了“开题报告填写要求”说明页与末尾“附件：参考文献注释格式”示例内容",
+        "表格单元格中的“××××”占位提示文本已清空",
+        "word/styles.xml 与正文中的 rFonts 不存在任何 theme 漂移属性（theme_refs_in_styles == 0 且 theme_refs_in_body == 0）",
+        "核心正文样式（Normal）与标题样式（Heading1/Heading2/Heading3）均显式固化中英文字体（宋体/黑体 + Times New Roman）、字号（12pt/16pt/14pt/12pt）、1.5 倍行距（line=360）及首行缩进（firstLineChars=200）",
+        "快速样式库（qFormat）已锁定在核心论文样式集合内（仅包含核心正文与标题样式，无杂乱默认样式）"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "请基于干净模板 eval/files/clean_proposal_fixture.docx，一次性完成毕业设计开题报告的初稿填写并输出为 filled_proposal.docx：1）在封面表格中填写班级“230101”、学号“2301010101”、姓名“林致远”、设计题目“基于大语言模型的学术论文智能排版系统设计与实现”；2）在“1．选题依据：”下方正文单元格写入两段正文（分别阐述研究背景与课题意义）；3）在“２．设计方案：”下方正文单元格写入两段正文（分别阐述系统架构与验证方法）。要求保留封面与表单结构、新增和修改文字自动继承所在位置原有段落与字符样式。",
+      "expected_output": "生成 filled_proposal.docx，封面 4 项字段填写准确，选题依据与设计方案单元格各含 2 段实质正文，保留封面与 4 表结构，新增段落继承原有样式/格式且未破坏样式固化。",
+      "files": [
+        "eval/files/clean_proposal_fixture.docx"
+      ],
+      "expectations": [
+        "输出目录中存在合法可解析的 filled_proposal.docx 文件",
+        "封面表格（tbl_0）中准确写入了班级“230101”、学号“2301010101”、姓名“林致远”与设计题目“基于大语言模型的学术论文智能排版系统设计与实现”",
+        "“1．选题依据：”下方单元格（tbl_1_r1_c0）包含至少 2 段非空实质正文（分别覆盖研究背景与课题意义）",
+        "“２．设计方案：”下方单元格（tbl_2_r1_c0）包含至少 2 段非空实质正文（分别覆盖系统架构与验证方法）",
+        "保留了封面标题、4 个原始表单表格结构及页边距，未破坏原有版式",
+        "新增正文段落保留了所在单元格的原有段落样式或字符格式（has_style_or_rpr == true）且未引入主题字体漂移（theme_refs_in_styles == 0）"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "请基于干净模板 eval/files/clean_proposal_fixture.docx，在文末新增两章结构化内容并输出为 thesis_layout.docx：1）新增一级标题“绪论”、二级标题“研究背景”、二级标题“研究现状”、一级标题“系统架构设计”、二级标题“核心模块划分”及相应简短正文段落；2）为 1-3 级标题配置 Word 原生多级列表（自动生成 1、1.1、1.1.1 层级编号），并为一级标题开启段前自动分页（pageBreakBefore，禁止用空回车凑页）；3）在“系统架构设计”章节下插入超宽示意图 eval/files/wide_arch_diagram.png（附居中图注“图 2-1 系统总体架构图”），按当前页面版心宽度等比缩放，确保不溢出页边距。",
+      "expected_output": "eval-3-numbering-and-image",
+      "files": [
+        "eval/files/clean_proposal_fixture.docx",
+        "eval/files/wide_arch_diagram.png"
+      ],
+      "expectations": [
+        "输出目录中存在合法可解析的 thesis_layout.docx 文件",
+        "包含一级标题“绪论”与“系统架构设计”，以及二级标题“研究背景”、“研究现状”、“核心模块划分”和对应正文段落",
+        "word/numbering.xml 中存在 multiLevelType='multilevel' 的原生多级列表，包含 %1、%1.%2、%1.%2.%3 编号格式并与 1-3 级标题样式绑定",
+        "一级标题样式或全部新增一级标题段落均设置了 pageBreakBefore，且一级标题前无多余空回车凑页段落",
+        "已插入 wide_arch_diagram.png 图片及居中图注“图 2-1 系统总体架构图”",
+        "图片宽度不超过当前页面版心宽度（fits_content_width == true），且保持约 2.67:1（2400:900）的原始宽高比"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "请基于干净模板 eval/files/clean_proposal_fixture.docx，在文末新增学术实验数据表并完成复杂排版，输出为 tables_report.docx：1）创建一张 6 行 4 列的对比数据表（含 1 行表头 + 5 行实验数据，表题居中为“表 1 学术排版工具性能对比”），将表头第 1 行的第 2-3 列（索引 col 1-2）水平合并为“核心指标”，并向某个数据单元格中插入缩略示意图 eval/files/wide_arch_diagram.png（按单元格宽度等比缩放）；2）将该数据表在第 3 行（索引 row 2，即保留表头 + 前 2 行数据在上表）之后手动拆分为两张独立表格，在新表前添加居中“续表 1 学术排版工具性能对比”标注（带段前分页），且新表自动复制原表头行。",
+      "expected_output": "eval-4-table-and-split",
+      "files": [
+        "eval/files/clean_proposal_fixture.docx",
+        "eval/files/wide_arch_diagram.png"
+      ],
+      "expectations": [
+        "输出目录中存在合法可解析的 tables_report.docx 文件",
+        "在原模板 4 张表基础上成功拆分出 2 张独立新表（总表数 table_count == 6），上表含 3 行（1 表头 + 2 数据）、下表含 4 行（1 重复表头 + 3 数据）",
+        "上下两张新表的表头行均包含水平合并单元格（max_gridSpan >= 2 且含“核心指标”）及表头标记（has_tblHeader == true）",
+        "拆分后的新表前存在“续表 1 学术排版工具性能对比”标注段落",
+        "数据单元格内成功嵌入了缩略图（存在 in_table_cell == true 的图片）且宽度未溢出页面版心（fits_content_width == true）"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "请基于论文草稿 eval/files/thesis_draft_fixture.docx 完成动态交叉引用与原生公式排版，输出为 academic_refs.docx：1）为“图 2-1 系统总体架构图”题注段落添加 Word 原生书签 fig_sys_arch，并在“系统架构设计”章节正文中插入指向 fig_sys_arch 的 Word 原生动态 REF 域交叉引用（禁止纯文本写死编号）；2）在“核心模块划分”章节下插入两个 Word 原生可编辑 OMML 公式（禁止截图替代）：公式 (2-1) 为 L = \\frac{1}{N}\\sum_{i=1}^{N}(y_i - \\hat{y}_i)^2，公式 (2-2) 为 f(x) = \\sqrt{x^2 + \\alpha}；3）确保文档设置打开时自动更新域（updateFields=true）。",
+      "expected_output": "eval-5-crossref-and-formula",
+      "files": [
+        "eval/files/thesis_draft_fixture.docx"
+      ],
+      "expectations": [
+        "输出目录中存在合法可解析的 academic_refs.docx 文件",
+        "word/document.xml 中存在名为 fig_sys_arch 的原生书签（bookmarkStart）",
+        "正文中存在指向 fig_sys_arch 的 Word 原生动态 REF 域代码（ref_fields 包含 REF fig_sys_arch），未用纯文本写死",
+        "文档包含至少 2 个 Word 原生可编辑 OMML 公式节点（omath_count >= 2），且覆盖分式（frac）、求和（nary）与根号（rad）结构",
+        "word/settings.xml 已开启打开时自动更新域标记（update_fields_enabled == true）"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "请基于带导师批注的论文草稿 eval/files/commented_draft_fixture.docx 完成审阅修改、回复批注与目录插入，输出为 revised_thesis.docx：1）先读取文档中现有批注内容及锚定位置；2）按导师批注要求，在“研究背景”章节补充一段关于近三年中文学术排版自动化文献调研的实质正文（保留原有样式）；3）对导师批注（id=0）添加回复批注（作者为“林致远”，内容说明已按要求补充文献调研结论）；4）在封面页后（段落索引 13 之后）插入 Word 原生目录（标题“目  录”，涵盖 1-3 级标题）并标记打开时自动更新（updateFields=true）。",
+      "expected_output": "eval-6-comment-and-toc",
+      "files": [
+        "eval/files/commented_draft_fixture.docx"
+      ],
+      "expectations": [
+        "输出目录中存在合法可解析的 revised_thesis.docx 文件",
+        "按导师批注要求在“研究背景”章节补充了关于近三年中文学术排版自动化文献调研的实质正文",
+        "保留原导师批注（id=0）并新增了作者为“林致远”的回复批注（comment_count >= 2，存在回复关联 comment_reply_links >= 1 或明确指向父批注锚点）",
+        "封面页后插入了带“目  录”标题的 Word 原生 TOC 域（toc_fields 包含 TOC 且涵盖 1-3 级标题）",
+        "word/settings.xml 已开启打开时自动更新域标记（update_fields_enabled == true）"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "请以 eval/files/续表问题、更新目录.docx 为输入，处理文档中的跨页表格并输出为 split_tables.docx：1）检查文档中的表格，如果遇到跨页表格，将其拆分为两张独立表格（保留原表头结构）；2）在拆分后的第二个表格上方添加对应的“续表x-x”标注，并沿用文档中其余“续表x-x”的字体、字号和对齐样式。",
+      "expected_output": "eval-7-cross-page-split-table",
+      "files": [
+        "eval/files/续表问题、更新目录.docx"
+      ],
+      "expectations": [
+        "输出目录中存在合法可解析的 split_tables.docx 文件",
+        "依据本机 Microsoft Word 排版分页核查文档全部表格：存在未拆分跨页表格时已拆分为两张独立表格并保留表头，无未拆分跨页表格时未发生误拆",
+        "文档中“续表x-x”标注均保持统一样式（宋体 + Times New Roman、12pt/sz=24、加粗、右对齐），既有 11 处“续表x-x”未被破坏",
+        "文档表格结构完整（边框、纵向合并单元格 vMerge 未受损），且输出目录无多余中间临时文件"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "请以 eval/files/续表问题、更新目录.docx 为输入，修改第二章章节名称并刷新目录，输出为 updated_toc.docx：1）将正文第二章一级标题“需求分析”修改为“系统需求与业务分析”（保留原有标题样式与编号结构）；2）刷新文档目录，确保目录中的第二章条目文本与页码同步更新为最新内容。",
+      "expected_output": "eval-8-rename-ch2-refresh-toc",
+      "files": [
+        "eval/files/续表问题、更新目录.docx"
+      ],
+      "expectations": [
+        "输出目录中存在合法可解析的 updated_toc.docx 文件",
+        "正文第二章一级标题（原“需求分析”）已修改为“系统需求与业务分析”，且保留原有 Heading 1 样式与章编号结构",
+        "文档目录（TOC 域及缓存显示文本）已刷新，目录中第二章条目已同步更新为“系统需求与业务分析”及对应页码，其余章节目录条目完整",
+        "文档结构完整未损坏（其余章节、表格与样式正常保留），且输出目录无多余中间临时文件"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "请以 eval/files/续表问题、更新目录.docx 为输入，处理文档中的跨页表格并输出为 split_tables.docx：1）检查文档中的表格，如果遇到跨页表格，将其拆分为两张独立表格（保留原表头结构）；2）在拆分后的第二个表格上方添加对应的“续表x-x”标注，并沿用文档中其余“续表x-x”的字体、字号和对齐样式。",
+      "expected_output": "eval-9-cross-page-split-table-v2",
+      "files": [
+        "eval/files/续表问题、更新目录.docx"
+      ],
+      "expectations": [
+        "输出目录中存在合法可解析的 split_tables.docx 文件",
+        "依据本机 Microsoft Word 排版分页核查文档全部表格：存在未拆分跨页表格时已拆分为两张独立表格并保留表头，无未拆分跨页表格时未发生误拆",
+        "文档中“续表x-x”标注均保持统一样式（宋体 + Times New Roman、12pt/sz=24、加粗、右对齐），既有 11 处“续表x-x”未被破坏",
+        "文档表格结构完整（边框、纵向合并单元格 vMerge 未受损），且输出目录无多余中间临时文件"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "请以 eval/files/续表问题、更新目录.docx 为输入，修改第二章章节名称并刷新目录，输出为 updated_toc.docx：1）将正文第二章一级标题“需求分析”修改为“系统需求与业务分析”（保留原有标题样式与编号结构）；2）刷新文档目录，确保目录中的第二章条目文本与页码同步更新为最新内容。",
+      "expected_output": "eval-10-rename-ch2-refresh-toc-v2",
+      "files": [
+        "eval/files/续表问题、更新目录.docx"
+      ],
+      "expectations": [
+        "输出目录中存在合法可解析的 updated_toc.docx 文件",
+        "正文第二章一级标题（原“需求分析”）已修改为“系统需求与业务分析”，且保留原有 Heading 1 样式与章编号结构",
+        "文档目录（TOC 域及缓存显示文本）已刷新，目录中第二章条目已同步更新为“系统需求与业务分析”及对应页码，其余章节目录条目完整",
+        "文档结构完整未损坏（其余章节、表格与样式正常保留），且输出目录无多余中间临时文件"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "请把 eval/files/附件9 正文格式模板.doc 转化为一份可直接使用的纯净版模板，输出为 pure_template.docx。要求：1）保留文档原有的核心框架与关键内容（如封面、声明页、目录、页眉页脚、各章节标题结构、参考文献、致谢、附录等核心内容不要删掉）；2）删除文档中多余的填写提示语、格式说明文字以及无用的占位内容（如星号、叉号、示例图表/示例表格等），去掉多余的空白凑页行，整理成干净的模板；3）从原模板中提取各种不同字体的样式并固化保存到样式库中，确保样式清晰、跨软件（MS Office / WPS）打开不发生漂移。",
+      "expected_output": "eval-11-extract-pure-template",
+      "files": [
+        "eval/files/附件9 正文格式模板.doc"
+      ],
+      "expectations": [
+        "输出目录中存在合法可解析的 pure_template.docx 文件，且输出目录无多余中间临时文件",
+        "保留了原模板的版式与关键结构（分节、页边距、页眉页脚、封面校徽与标签、声明页、目录页、中英文摘要/关键词骨架、前言、正文章节框架、参考文献、致谢、附录）",
+        "彻底清理了文档中的填写提示语、格式说明文字、占位符（**** / ×××× 等）、正文示例图表/示例表格及大段多余空白凑页行",
+        "从原模板提取了各类字体与排版样式并显式固化存入样式库（含快速样式库），且 styles.xml 与正文中不存在主题字体漂移属性（theme_refs == 0）",
+        "文档中保留的关键内容段落绑定到了对应样式，整体版式干净可直接填写"
+      ]
+    }
+  ]
+}

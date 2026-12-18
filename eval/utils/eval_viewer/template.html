@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>技能评测评审台</title>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #7c7a72;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --accent-soft: rgba(217, 119, 87, 0.11);
+      --green: #6b8250;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.9rem 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 { font-size: 1.15rem; font-weight: 600; }
+    .header .instructions { font-size: 0.78rem; opacity: 0.72; margin-top: 0.2rem; }
+    .header .progress { font-size: 0.85rem; opacity: 0.88; text-align: right; }
+
+    /* ---- App Body with Left Folder Sidebar ---- */
+    .workspace-shell {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 300px;
+      flex-shrink: 0;
+      background: #f5f3ec;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-header {
+      padding: 0.75rem 1rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sidebar-action {
+      font-size: 0.74rem;
+      color: var(--accent);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    .sidebar-action:hover { text-decoration: underline; }
+    .sidebar-tree {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.6rem 0.55rem 1.5rem;
+    }
+
+    .tree-overview-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+    .tree-overview-btn:hover { background: rgba(20, 20, 19, 0.04); }
+    .tree-overview-btn.active {
+      background: var(--surface);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tree-folder { margin-bottom: 0.35rem; }
+    .tree-folder-row {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.5rem 0.6rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+    .tree-folder-row:hover { background: rgba(20, 20, 19, 0.04); }
+    .tree-folder-row.active {
+      background: var(--surface);
+      border-color: var(--accent);
+    }
+    .tree-caret {
+      width: 16px;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .tree-folder.open .tree-caret { transform: rotate(90deg); }
+    .tree-folder-name {
+      flex: 1;
+      min-width: 0;
+    }
+    .tree-folder-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tree-folder-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tree-children {
+      display: none;
+      margin-left: 1.15rem;
+      padding-left: 0.55rem;
+      border-left: 1px dashed #d5d2c5;
+      margin-top: 0.2rem;
+    }
+    .tree-folder.open .tree-children { display: block; }
+
+    .tree-run-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.44rem 0.6rem;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: var(--text);
+      border: 1px solid transparent;
+      margin-bottom: 0.18rem;
+    }
+    .tree-run-item:hover { background: rgba(20, 20, 19, 0.04); }
+    .tree-run-item.active {
+      background: var(--accent-soft);
+      border-color: rgba(217, 119, 87, 0.45);
+      color: #9f3e20;
+      font-weight: 600;
+    }
+    .tree-run-meta { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
+
+    /* ---- Right Content Pane ---- */
+    .content-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.4rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    /* ---- Sections & Cards (Original Aesthetic) ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      padding: 0.7rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .section-body { padding: 1rem; }
+
+    .config-badge {
+      display: inline-block;
+      padding: 0.16rem 0.58rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-left: 0.45rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary { background: rgba(217, 119, 87, 0.14); color: #b54d2b; }
+    .config-badge.config-baseline { background: rgba(140, 138, 128, 0.16); color: #57564f; }
+
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.55rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+
+    .prompt-text { white-space: pre-wrap; font-size: 0.93rem; line-height: 1.65; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+    .meta-pill {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.25rem 0.6rem;
+    }
+    .meta-pill strong { color: var(--text); margin-left: 4px; }
+
+    /* ---- Outputs & DOCX Preview ---- */
+    .output-file { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .output-file + .output-file { margin-top: 1rem; }
+    .output-file-header {
+      padding: 0.55rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .file-actions { display: flex; align-items: center; gap: 0.75rem; }
+    .dl-btn {
+      font-size: 0.78rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      font-weight: 500;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .dl-btn:hover { color: var(--accent-hover); text-decoration: underline; }
+    .output-file-content { padding: 0.75rem; overflow-x: auto; }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, Menlo, monospace;
+    }
+    .output-file-content img { max-width: 100%; height: auto; border-radius: 4px; }
+
+    .docx-preview-wrap { background: #f1efe7; padding: 1rem; max-height: 560px; overflow-y: auto; }
+    .docx-paper {
+      background: #ffffff;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 1.75rem 2.25rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(20, 20, 19, 0.06);
+      border-radius: 4px;
+      font-family: "Songti SC", "SimSun", "Times New Roman", serif;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .docx-meta-bar {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      padding: 6px 10px;
+      border-radius: 4px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .docx-p { margin: 4px 0; min-height: 14px; }
+    .docx-empty { height: 8px; }
+    .docx-h1 { font-size: 18px; font-weight: 700; margin: 14px 0 6px; font-family: "Heiti SC", "SimHei", sans-serif; }
+    .docx-h2 { font-size: 16px; font-weight: 700; margin: 10px 0 4px; font-family: "Heiti SC", "SimHei", sans-serif; }
+    .docx-h3 { font-size: 14px; font-weight: 700; margin: 8px 0 4px; font-family: "Heiti SC", "SimHei", sans-serif; }
+    .docx-tbl { width: 100%; border-collapse: collapse; margin: 10px 0; table-layout: fixed; }
+    .docx-tbl td { border: 1px solid #6b6a63; padding: 6px 8px; vertical-align: top; word-break: break-word; }
+    .docx-cell-p { margin: 2px 0; }
+    .docx-page-break { border-top: 1px dashed #b0aea5; text-align: center; margin: 16px 0; position: relative; height: 1px; }
+    .docx-page-break span {
+      position: relative;
+      top: -10px;
+      background: #fff;
+      padding: 0 10px;
+      font-family: -apple-system, sans-serif;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ---- Grades & Feedback ---- */
+    .grades-toggle { display: flex; align-items: center; cursor: pointer; user-select: none; width: 100%; justify-content: space-between; }
+    .grades-toggle:hover { color: var(--accent); }
+    .grades-toggle .arrow { margin-right: 0.45rem; display: inline-block; transition: transform 0.15s; font-size: 0.72rem; }
+    .grades-toggle .arrow.open { transform: rotate(90deg); }
+    .grades-content { display: none; padding: 0 1rem 1rem; }
+    .grades-content.open { display: block; }
+    .assertion-list { list-style: none; }
+    .assertion-item { padding: 0.6rem 0; border-bottom: 1px solid var(--border); font-size: 0.84rem; }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status { font-weight: 600; margin-right: 0.45rem; }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence { color: var(--text-muted); font-size: 0.78rem; margin-top: 0.25rem; padding-left: 1.2rem; }
+
+    .feedback-textarea {
+      width: 100%;
+      min-height: 88px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.15); }
+    .feedback-status { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.4rem; min-height: 1.1em; }
+
+    /* ---- Benchmark KPIs, Charts & Case Comparison ---- */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.1rem;
+    }
+    .kpi-label { font-size: 0.76rem; color: var(--text-muted); margin-bottom: 0.3rem; }
+    .kpi-val { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+    .kpi-sub { font-size: 0.76rem; color: var(--green); margin-top: 0.25rem; font-weight: 600; }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.95rem; }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+    }
+    .chart-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .chart-legend { display: flex; gap: 1rem; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.55rem; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+
+    .case-compare-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .case-side-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .case-side-card.primary-side { border-top: 3px solid var(--accent); }
+    .case-side-card.baseline-side { border-top: 3px solid #8c8a80; }
+
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.83rem;
+      width: 100%;
+    }
+    .benchmark-table th, .benchmark-table td { padding: 0.6rem 0.75rem; text-align: left; border: 1px solid var(--border); }
+    .benchmark-table th { background: var(--header-bg); color: var(--header-text); font-weight: 500; font-size: 0.78rem; }
+    .benchmark-table tr.benchmark-row-with { background: rgba(217, 119, 87, 0.05); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(176, 174, 165, 0.08); }
+    .link-btn {
+      color: var(--accent);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* ---- Bottom Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1.8rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      padding: 0.48rem 1.2rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .nav-btn:hover:not(:disabled) { background: var(--bg); border-color: var(--text-muted); }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .done-btn {
+      padding: 0.48rem 1.4rem;
+      border: none;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .done-btn:hover { background: var(--accent-hover); }
+
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible { display: flex; }
+    .done-card {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 2rem 2.5rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      max-width: 460px;
+    }
+    .done-card h2 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+    .done-card p { color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.6; font-size: 0.88rem; }
+    .toast {
+      position: fixed;
+      bottom: 4.8rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.55rem 1.2rem;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      opacity: 0;
+      transition: opacity 0.25s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible { opacity: 1; }
+
+    @media (max-width: 980px) {
+      .sidebar { width: 230px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid, .case-compare-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>技能评测评审台：<span id="skill-name"></span></h1>
+      <div class="instructions">左侧按用例文件夹浏览：点文件夹看本组对照结果，展开点子项看单次产物预览与批卷；支持底部翻页按钮或 ← / → 键切换。</div>
+    </div>
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div class="workspace-shell">
+    <!-- Left Collapsible Folder Tree Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span>评测用例目录</span>
+        <button class="sidebar-action" id="toggle-all-btn" onclick="toggleAllFolders()">全部折叠</button>
+      </div>
+      <div class="sidebar-tree" id="sidebar-tree"></div>
+    </aside>
+
+    <!-- Right Content Area -->
+    <div class="content-pane">
+      <div class="main-scroll" id="main-scroll"></div>
+      <div class="nav" id="bottom-nav">
+        <button class="nav-btn" id="prev-btn" onclick="navigateRun(-1)">&#8592; 上一个评测</button>
+        <button class="done-btn" id="done-btn" onclick="submitAllReviews()">提交全部评审反馈</button>
+        <button class="nav-btn" id="next-btn" onclick="navigateRun(1)">下一个评测 &#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>评审反馈已保存</h2>
+      <p>已将各用例的反馈分别写入对应目录的 <code>feedback/feedback.json</code> 并同步更新静态 <code>eval/index.html</code>。</p>
+      <button class="done-btn" onclick="closeDoneDialog()">知道了</button>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /*__EMBEDDED_DATA__*/
+    const DATA = window.EVAL_DATA || { skill_name: "docx", runs: [], benchmark: null, feedback: { reviews: [] } };
+    document.getElementById("skill-name").textContent = DATA.skill_name || "docx";
+
+    // Group runs by caseId (derived from run.id "case01/with-skill")
+    const casesList = [];
+    const caseMap = {};
+    (DATA.runs || []).forEach((run, globalIdx) => {
+      const caseKey = (run.id && run.id.includes("/")) ? run.id.split("/")[0] : `case${String(run.eval_id || 1).padStart(2, "0")}`;
+      if (!caseMap[caseKey]) {
+        const cleanTitle = (run.eval_name || caseKey).replace(new RegExp(`^${caseKey}\\s*\\((.*)\\)$`), "$1");
+        caseMap[caseKey] = {
+          caseKey,
+          title: cleanTitle,
+          prompt: run.prompt,
+          runs: [],
+          open: true
+        };
+        casesList.push(caseMap[caseKey]);
+      }
+      caseMap[caseKey].runs.push({ ...run, globalIdx });
+    });
+
+    const feedbackMap = {};
+    for (const r of (DATA.feedback && DATA.feedback.reviews) || []) {
+      feedbackMap[r.run_id] = r.feedback || "";
+    }
+
+    // View state: { mode: "overview" } | { mode: "case", caseKey } | { mode: "run", runIdx }
+    let viewState = casesList.length ? { mode: "run", runIdx: 0 } : { mode: "overview" };
+    let gradesOpen = true;
+    let allExpanded = true;
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+    function configShort(cfg) {
+      return cfg === "with_skill" ? "使用技能 (With-Skill)" : "无技能对照 (No-Skill)";
+    }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("visible");
+      setTimeout(() => el.classList.remove("visible"), 2200);
+    }
+
+    function updateProgress() {
+      const total = (DATA.runs || []).length;
+      const reviewed = Object.values(feedbackMap).filter(v => (v || "").trim().length > 0).length;
+      if (viewState.mode === "run") {
+        document.getElementById("progress").textContent =
+          `第 ${viewState.runIdx + 1} / ${total} 条运行 · 共 ${casesList.length} 组用例 · 已反馈 ${reviewed} 条`;
+      } else if (viewState.mode === "case") {
+        document.getElementById("progress").textContent =
+          `当前查看分组：${viewState.caseKey} · 共 ${casesList.length} 组用例`;
+      } else {
+        document.getElementById("progress").textContent =
+          `全量总览 · ${casesList.length} 组用例（${total} 条运行）`;
+      }
+    }
+
+    function renderSidebar() {
+      const tree = document.getElementById("sidebar-tree");
+      const overviewActive = viewState.mode === "overview" ? "active" : "";
+      let html = `
+        <button class="tree-overview-btn ${overviewActive}" onclick="selectOverview()">
+          <span>📊 全部用例基准总览</span>
+          <span style="font-size:0.74rem;opacity:0.75;">${casesList.length} 组</span>
+        </button>`;
+
+      for (const c of casesList) {
+        const isCaseActive = viewState.mode === "case" && viewState.caseKey === c.caseKey;
+        html += `
+          <div class="tree-folder ${c.open ? "open" : ""}">
+            <div class="tree-folder-row ${isCaseActive ? "active" : ""}" onclick="selectCase('${esc(c.caseKey)}')">
+              <span class="tree-caret" onclick="event.stopPropagation(); toggleFolder('${esc(c.caseKey)}')">&#9654;</span>
+              <div class="tree-folder-name">
+                <div class="tree-folder-title">📁 ${esc(c.caseKey)}</div>
+                <div class="tree-folder-sub">${esc(c.title)}</div>
+              </div>
+            </div>
+            <div class="tree-children">
+              ${c.runs.map(r => {
+                const isActive = viewState.mode === "run" && viewState.runIdx === r.globalIdx;
+                const dur = r.timing ? r.timing.total_duration_seconds.toFixed(0) + "s" : "—";
+                const pr = r.grading && r.grading.summary ? Math.round(r.grading.summary.pass_rate * 100) + "%" : "—";
+                const icon = r.configuration === "with_skill" ? "🟠" : "⚪";
+                const label = r.configuration === "with_skill" ? "使用技能" : "无技能对照";
+                return `
+                  <div class="tree-run-item ${isActive ? "active" : ""}" onclick="selectRun(${r.globalIdx})">
+                    <span>${icon} ${label}</span>
+                    <span class="tree-run-meta">${pr} · ${dur}</span>
+                  </div>`;
+              }).join("")}
+            </div>
+          </div>`;
+      }
+      tree.innerHTML = html;
+      document.getElementById("toggle-all-btn").textContent = allExpanded ? "全部折叠" : "全部展开";
+    }
+
+    function toggleFolder(caseKey) {
+      if (caseMap[caseKey]) {
+        caseMap[caseKey].open = !caseMap[caseKey].open;
+        renderSidebar();
+      }
+    }
+
+    function toggleAllFolders() {
+      allExpanded = !allExpanded;
+      for (const c of casesList) c.open = allExpanded;
+      renderSidebar();
+    }
+
+    function selectOverview() {
+      viewState = { mode: "overview" };
+      renderAll();
+    }
+
+    function selectCase(caseKey) {
+      if (caseMap[caseKey]) caseMap[caseKey].open = true;
+      viewState = { mode: "case", caseKey };
+      renderAll();
+    }
+
+    function selectRun(idx) {
+      if (idx < 0 || idx >= (DATA.runs || []).length) return;
+      const run = DATA.runs[idx];
+      const caseKey = (run.id && run.id.includes("/")) ? run.id.split("/")[0] : "";
+      if (caseMap[caseKey]) caseMap[caseKey].open = true;
+      viewState = { mode: "run", runIdx: idx };
+      renderAll();
+    }
+
+    function navigateRun(delta) {
+      if (viewState.mode !== "run") {
+        selectRun(delta > 0 ? 0 : Math.max(0, (DATA.runs || []).length - 1));
+        return;
+      }
+      selectRun(viewState.runIdx + delta);
+    }
+
+    function buildChartSVG(title, items, unit, fmt) {
+      const W = 540, H = 215, padL = 62, padR = 20, padT = 22, padB = 38;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxVal = Math.max(1, ...items.flatMap(it => [it.ws, it.wo])) * 1.22;
+      const groupW = plotW / Math.max(1, items.length);
+      const barW = Math.min(44, groupW * 0.28);
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + plotH - (plotH * i / 4);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e8e6dc" stroke-dasharray="3,3" />`;
+        grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#7c7a72">${fmt(maxVal * i / 4)}</text>`;
+      }
+
+      let bars = "";
+      items.forEach((it, idx) => {
+        const cx = padL + groupW * idx + groupW / 2;
+        const h1 = (it.ws / maxVal) * plotH;
+        const h2 = (it.wo / maxVal) * plotH;
+        const x1 = cx - barW - 4, x2 = cx + 4;
+        const y1 = padT + plotH - h1, y2 = padT + plotH - h2;
+
+        bars += `<rect x="${x1}" y="${y1}" width="${barW}" height="${h1}" rx="3" fill="#d97757" />`;
+        bars += `<text x="${x1 + barW / 2}" y="${y1 - 5}" text-anchor="middle" font-size="11" font-weight="600" fill="#c4613f">${fmt(it.ws)}</text>`;
+        bars += `<rect x="${x2}" y="${y2}" width="${barW}" height="${h2}" rx="3" fill="#8c8a80" />`;
+        bars += `<text x="${x2 + barW / 2}" y="${y2 - 5}" text-anchor="middle" font-size="11" font-weight="600" fill="#57564f">${fmt(it.wo)}</text>`;
+        bars += `<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="12" fill="#141413">${esc(it.label)}</text>`;
+      });
+
+      return `
+        <div class="chart-card">
+          <div class="chart-title">${esc(title)}（单位：${esc(unit)}）</div>
+          <div class="chart-legend">
+            <span><i class="legend-dot" style="background:#d97757"></i>使用技能 (With-Skill)</span>
+            <span><i class="legend-dot" style="background:#8c8a80"></i>无技能对照 (No-Skill)</span>
+          </div>
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="auto">${grid}${bars}</svg>
+        </div>`;
+    }
+
+    function renderOverviewView() {
+      const b = DATA.benchmark;
+      if (!b || !b.run_summary) return '<div class="section"><div class="section-body">暂无基准统计数据。</div></div>';
+
+      const ws = b.run_summary.with_skill || {};
+      const wo = b.run_summary.without_skill || {};
+      const timeSave = wo.time_seconds?.mean ? Math.round((1 - ws.time_seconds.mean / wo.time_seconds.mean) * 100) : 0;
+      const tokSave = wo.tokens?.mean ? Math.round((1 - ws.tokens.mean / wo.tokens.mean) * 100) : 0;
+      const toolSave = wo.tool_calls?.mean ? Math.round((1 - ws.tool_calls.mean / wo.tool_calls.mean) * 100) : 0;
+
+      const evalMap = {};
+      for (const r of b.runs || []) {
+        const key = r.eval_name || ("case" + r.eval_id);
+        evalMap[key] = evalMap[key] || { label: key, ws: {}, wo: {} };
+        if (r.configuration === "with_skill") evalMap[key].ws = r.result || {};
+        if (r.configuration === "without_skill") evalMap[key].wo = r.result || {};
+      }
+      const list = Object.values(evalMap);
+
+      const chartsHtml =
+        buildChartSVG("全部用例执行耗时对比", list.map(e => ({ label: e.label, ws: e.ws.time_seconds || 0, wo: e.wo.time_seconds || 0 })), "秒", v => v.toFixed(0) + "s") +
+        buildChartSVG("全部用例 Token 消耗对比", list.map(e => ({ label: e.label, ws: (e.ws.tokens || 0) / 1000, wo: (e.wo.tokens || 0) / 1000 })), "千 Token (k)", v => v.toFixed(0) + "k") +
+        buildChartSVG("全部用例工具调用次数对比", list.map(e => ({ label: e.label, ws: e.ws.tool_calls || 0, wo: e.wo.tool_calls || 0 })), "次", v => String(Math.round(v))) +
+        buildChartSVG("全部用例断言通过率对比", list.map(e => ({ label: e.label, ws: (e.ws.pass_rate || 0) * 100, wo: (e.wo.pass_rate || 0) * 100 })), "%", v => Math.round(v) + "%");
+
+      const tableRows = (DATA.runs || []).map((run, idx) => {
+        const t = run.timing || {}, m = run.metrics || {}, sum = (run.grading || {}).summary || {};
+        const isSkill = run.configuration === "with_skill";
+        return `
+          <tr class="${isSkill ? "benchmark-row-with" : "benchmark-row-without"}">
+            <td><strong>${esc(run.eval_name)}</strong></td>
+            <td>${configShort(run.configuration)}</td>
+            <td>${Math.round((sum.pass_rate || 0) * 100)}%（${sum.passed || 0}/${sum.total || 0}）</td>
+            <td>${(t.total_duration_seconds || 0).toFixed(1)}s</td>
+            <td>${Number(t.total_tokens || 0).toLocaleString()}</td>
+            <td>${m.total_tool_calls ?? 0} 次</td>
+            <td><span class="grade-badge ${m.tool_output_spill_detected ? "grade-fail" : "grade-pass"}">${m.tool_output_spill_detected ? "触发落盘" : "未落盘"}</span></td>
+            <td><button class="link-btn" onclick="selectRun(${idx})">查看产物 →</button></td>
+          </tr>`;
+      }).join("");
+
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">平均通过率（使用技能 vs 对照）</div>
+            <div class="kpi-val">${Math.round((ws.pass_rate?.mean || 0) * 100)}% vs ${Math.round((wo.pass_rate?.mean || 0) * 100)}%</div>
+            <div class="kpi-sub">共 ${casesList.length} 组用例 · 差值 ${b.run_summary.delta?.pass_rate || "+0.00"}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">平均执行耗时</div>
+            <div class="kpi-val">${(ws.time_seconds?.mean || 0).toFixed(1)}s</div>
+            <div class="kpi-sub">较对照节省 ${timeSave}%（对照 ${(wo.time_seconds?.mean || 0).toFixed(1)}s）</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">平均 Token 消耗</div>
+            <div class="kpi-val">${Math.round(ws.tokens?.mean || 0).toLocaleString()}</div>
+            <div class="kpi-sub">较对照节省 ${tokSave}%（对照 ${Math.round(wo.tokens?.mean || 0).toLocaleString()}）</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">平均工具调用 / 落盘次数</div>
+            <div class="kpi-val">${(ws.tool_calls?.mean || 0).toFixed(1)} 次 · ${ws.spill_count || 0} 落盘</div>
+            <div class="kpi-sub">调用减少 ${toolSave}%（对照 ${(wo.tool_calls?.mean || 0).toFixed(1)} 次 · ${wo.spill_count || 0} 落盘）</div>
+          </div>
+        </div>
+        <div class="charts-grid">${chartsHtml}</div>
+        <div class="section">
+          <div class="section-header">全量 6 组用例明细表（点击右侧直达单次产物预览）</div>
+          <div class="section-body" style="padding:0;overflow-x:auto;">
+            <table class="benchmark-table" style="border:none;">
+              <thead>
+                <tr><th>用例</th><th>配置</th><th>通过率</th><th>耗时</th><th>总 Token</th><th>工具调用</th><th>落盘</th><th>操作</th></tr>
+              </thead>
+              <tbody>${tableRows}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderCaseView(caseKey) {
+      const c = caseMap[caseKey];
+      if (!c) return '<div class="section"><div class="section-body">未找到该用例分组。</div></div>';
+      const wsRun = c.runs.find(r => r.configuration === "with_skill");
+      const woRun = c.runs.find(r => r.configuration === "without_skill");
+
+      const wsT = (wsRun && wsRun.timing) || {}, woT = (woRun && woRun.timing) || {};
+      const wsM = (wsRun && wsRun.metrics) || {}, woM = (woRun && woRun.metrics) || {};
+
+      const chartsHtml =
+        buildChartSVG(`${c.caseKey} 耗时对比`, [{ label: c.caseKey, ws: wsT.total_duration_seconds || 0, wo: woT.total_duration_seconds || 0 }], "秒", v => v.toFixed(0) + "s") +
+        buildChartSVG(`${c.caseKey} Token 消耗对比`, [{ label: c.caseKey, ws: (wsT.total_tokens || 0) / 1000, wo: (woT.total_tokens || 0) / 1000 }], "千 Token (k)", v => v.toFixed(0) + "k");
+
+      const sideCard = (run, isPrimary) => {
+        if (!run) return "";
+        const t = run.timing || {}, m = run.metrics || {}, sum = (run.grading || {}).summary || {};
+        return `
+          <div class="case-side-card ${isPrimary ? "primary-side" : "baseline-side"}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${configShort(run.configuration)}</strong>
+              <span class="grade-badge ${(sum.pass_rate || 0) >= 1 ? "grade-pass" : "grade-fail"}">通过率 ${Math.round((sum.pass_rate || 0) * 100)}%（${sum.passed || 0}/${sum.total || 0}）</span>
+            </div>
+            <div class="meta-pills" style="margin-top:0;">
+              <span class="meta-pill">耗时<strong>${(t.total_duration_seconds || 0).toFixed(1)}s</strong></span>
+              <span class="meta-pill">Token<strong>${Number(t.total_tokens || 0).toLocaleString()}</strong></span>
+              <span class="meta-pill">工具调用<strong>${m.total_tool_calls ?? 0} 次</strong></span>
+              <span class="meta-pill">报错<strong>${m.errors_encountered ?? 0}</strong></span>
+              <span class="meta-pill">落盘<strong style="color:${m.tool_output_spill_detected ? "#c44" : "#6b8250"}">${m.tool_output_spill_detected ? "是" : "否"}</strong></span>
+            </div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">
+              交付文件：${(run.outputs || []).map(f => esc(f.name)).join("、") || "无"}
+            </div>
+            <div style="margin-top:0.25rem;">
+              <button class="done-btn" style="padding:0.4rem 1rem;font-size:0.82rem;${isPrimary ? "" : "background:#57564f;"}" onclick="selectRun(${run.globalIdx})">打开产物验收与在线预览 →</button>
+            </div>
+          </div>`;
+      };
+
+      return `
+        <div class="section">
+          <div class="section-header">
+            <span>📁 ${esc(c.caseKey)} · ${esc(c.title)}（本组专项对照）</span>
+            <button class="link-btn" onclick="selectOverview()">← 返回全部用例总览</button>
+          </div>
+          <div class="section-body">
+            <div class="prompt-text">${esc(c.prompt)}</div>
+          </div>
+        </div>
+        <div class="case-compare-grid">
+          ${sideCard(wsRun, true)}
+          ${sideCard(woRun, false)}
+        </div>
+        <div class="charts-grid">${chartsHtml}</div>
+      `;
+    }
+
+    function renderRunView(runIdx) {
+      const run = (DATA.runs || [])[runIdx];
+      if (!run) return '<div class="section"><div class="section-body">暂无运行记录。</div></div>';
+      const isSkill = run.configuration === "with_skill";
+      const t = run.timing || {}, m = run.metrics || {}, g = run.grading || {}, summary = g.summary || {};
+      const caseKey = (run.id && run.id.includes("/")) ? run.id.split("/")[0] : "";
+
+      const filesHtml = (run.outputs || []).map((f, i) => {
+        const kb = (f.size_bytes / 1024).toFixed(1) + " KB";
+        const pid = `docx-prev-${runIdx}-${i}`;
+        let body = "";
+        if (f.type === "docx_preview") {
+          body = `<div class="docx-preview-wrap" id="${pid}">${f.html}</div>`;
+        } else if (f.type === "image") {
+          body = `<div class="output-file-content"><img src="${f.data_uri}" alt="${esc(f.name)}" /></div>`;
+        } else if (f.type === "text") {
+          body = `<div class="output-file-content"><pre>${esc(f.content)}</pre></div>`;
+        } else {
+          body = `<div class="output-file-content"><a class="dl-btn" href="${f.download_uri}" download="${esc(f.name)}">点击下载文件 (${kb})</a></div>`;
+        }
+        return `
+          <div class="output-file">
+            <div class="output-file-header">
+              <span>${esc(f.name)} <span style="color:var(--text-muted);font-weight:400;margin-left:6px;">(${kb})</span></span>
+              <div class="file-actions">
+                ${f.type === "docx_preview" ? `<button class="dl-btn" onclick="toggleFilePreview('${pid}')">收起 / 展开预览</button>` : ""}
+                <a class="dl-btn" href="${f.download_uri}" download="${esc(f.name)}">下载原文件</a>
+              </div>
+            </div>
+            ${body}
+          </div>`;
+      }).join("") || '<div style="color:var(--text-muted);text-align:center;padding:1.2rem;">outputs/ 目录无文件</div>';
+
+      const gradesHtml = (g && Array.isArray(g.expectations) && g.expectations.length) ? `
+        <div class="section">
+          <div class="section-header">
+            <div class="grades-toggle" onclick="toggleGrades()">
+              <div>
+                <span class="arrow ${gradesOpen ? "open" : ""}" id="grades-arrow">&#9654;</span>
+                <span>自动批卷逐项核验（Formal Grades）</span>
+              </div>
+              <span class="grade-badge ${(summary.pass_rate || 0) >= 1 ? "grade-pass" : "grade-fail"}">${summary.passed}/${summary.total} 通过</span>
+            </div>
+          </div>
+          <div class="grades-content ${gradesOpen ? "open" : ""}" id="grades-content">
+            <ul class="assertion-list">
+              ${g.expectations.map(e => `
+                <li class="assertion-item">
+                  <span class="assertion-status ${e.passed ? "pass" : "fail"}">${e.passed ? "✓ 通过" : "✗ 未通过"}</span>
+                  <span>${esc(e.text)}</span>
+                  <div class="assertion-evidence">核验证据：${esc(e.evidence)}</div>
+                </li>`).join("")}
+            </ul>
+          </div>
+        </div>` : "";
+
+      return `
+        <div class="section">
+          <div class="section-header">
+            <div>
+              <span>考题说明（Prompt）</span>
+              <strong style="color:var(--text);margin-left:0.45rem;">${esc(run.eval_name)}</strong>
+              <span class="config-badge ${isSkill ? "config-primary" : "config-baseline"}">${configShort(run.configuration)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              ${caseKey ? `<button class="link-btn" onclick="selectCase('${esc(caseKey)}')">查看本组对照 →</button>` : ""}
+              <span class="grade-badge ${(summary.pass_rate || 0) >= 1 ? "grade-pass" : "grade-fail"}">通过率 ${Math.round((summary.pass_rate || 0) * 100)}%</span>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="prompt-text">${esc(run.prompt)}</div>
+            <div class="meta-pills">
+              <span class="meta-pill">执行耗时<strong>${t.total_duration_seconds != null ? t.total_duration_seconds.toFixed(1) + "s" : "—"}</strong></span>
+              <span class="meta-pill">总 Token<strong>${t.total_tokens != null ? Number(t.total_tokens).toLocaleString() : "—"}</strong></span>
+              <span class="meta-pill">工具调用<strong>${m.total_tool_calls ?? "—"} 次</strong></span>
+              <span class="meta-pill">执行报错<strong>${m.errors_encountered ?? 0} 次</strong></span>
+              <span class="meta-pill">输出落盘<strong style="color:${m.tool_output_spill_detected ? "#c44" : "#6b8250"}">${m.tool_output_spill_detected ? "触发落盘" : "未落盘"}</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-header">生成产物与网页在线预览（Output）</div>
+          <div class="section-body">${filesHtml}</div>
+        </div>
+
+        ${gradesHtml}
+
+        <div class="section">
+          <div class="section-header">人工验收反馈（写入 ${esc(run.id)}/feedback/feedback.json）</div>
+          <div class="section-body">
+            <textarea class="feedback-textarea" id="feedback" placeholder="请填写对当前产物的排版、样式或内容意见（留空表示通过）...">${esc(feedbackMap[run.id] || "")}</textarea>
+            <div class="feedback-status" id="feedback-status"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleGrades() {
+      gradesOpen = !gradesOpen;
+      const arrow = document.getElementById("grades-arrow");
+      const content = document.getElementById("grades-content");
+      if (arrow) arrow.classList.toggle("open", gradesOpen);
+      if (content) content.classList.toggle("open", gradesOpen);
+    }
+
+    function toggleFilePreview(id) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
+    function renderAll() {
+      renderSidebar();
+      const scroll = document.getElementById("main-scroll");
+      if (viewState.mode === "overview") {
+        scroll.innerHTML = renderOverviewView();
+      } else if (viewState.mode === "case") {
+        scroll.innerHTML = renderCaseView(viewState.caseKey);
+      } else {
+        scroll.innerHTML = renderRunView(viewState.runIdx);
+        const ta = document.getElementById("feedback");
+        if (ta) {
+          ta.addEventListener("input", e => {
+            const run = DATA.runs[viewState.runIdx];
+            if (!run) return;
+            feedbackMap[run.id] = e.target.value;
+            document.getElementById("feedback-status").textContent = "已暂存当前输入（点击底部「提交全部评审反馈」写入文件）";
+            updateProgress();
+          });
+        }
+      }
+      scroll.scrollTop = 0;
+
+      const total = (DATA.runs || []).length;
+      document.getElementById("prev-btn").disabled = viewState.mode === "run" && viewState.runIdx <= 0;
+      document.getElementById("next-btn").disabled = viewState.mode === "run" && viewState.runIdx >= total - 1;
+      updateProgress();
+    }
+
+    document.addEventListener("keydown", e => {
+      if (document.activeElement && document.activeElement.tagName === "TEXTAREA") return;
+      if (e.key === "ArrowLeft") navigateRun(-1);
+      if (e.key === "ArrowRight") navigateRun(1);
+    });
+
+    async function submitAllReviews() {
+      const reviews = (DATA.runs || []).map(r => ({
+        run_id: r.id,
+        feedback: feedbackMap[r.id] || "",
+        timestamp: new Date().toISOString()
+      }));
+      try {
+        const res = await fetch("/api/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reviews, status: "complete" })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        document.getElementById("done-overlay").classList.add("visible");
+        showToast("已保存至各用例 feedback/feedback.json");
+      } catch (err) {
+        showToast("保存失败：" + err.message);
+      }
+    }
+
+    function closeDoneDialog() {
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
